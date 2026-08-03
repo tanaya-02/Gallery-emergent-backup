@@ -1,0 +1,137 @@
+{
+  "theme": "Dark",
+  "archetype": "5 - Luxury",
+  "mood": "Cinematic, moody, expensive art museum.",
+  "colors": {
+    "background_base": "#020202",
+    "surface_glass": "rgba(5, 5, 5, 0.6)",
+    "spotlight_primary": "#E8C39E",
+    "spotlight_secondary": "#FFD6AA",
+    "text_primary": "#F4F4F5",
+    "text_muted": "#8A8A93",
+    "border_subtle": "rgba(255, 255, 255, 0.1)"
+  },
+  "typography": {
+    "heading": {
+      "family": "Cormorant Garamond, serif",
+      "style": "Elegant serif, high contrast.",
+      "tracking": "tracking-tighter",
+      "weights": ["300", "400", "500"]
+    },
+    "hud": {
+      "family": "Outfit, sans-serif",
+      "style": "Clean geometric sans.",
+      "tracking": "tracking-[0.2em]",
+      "weights": ["300", "400"]
+    }
+  },
+  "layout": {
+    "type": "Fullscreen 3D Canvas with Absolute HUD",
+    "hud_padding": "p-8 md:p-12",
+    "hud_elements": {
+      "top_left": "Wordmark 'LensAura'",
+      "top_right": "Audio Toggle (Icon + 'Sound On/Off')",
+      "bottom_left": "Section Indicator (e.g., '01 / 04')",
+      "bottom_right": "Scroll Prompt (Vertical subtle line + 'Scroll')"
+    },
+    "micro_interactions": {
+      "cursor": "Custom glowing dot blending with difference mode or subtle warm ring.",
+      "button_hover": "Text color brightens, subtle underline expansion.",
+      "scroll_prompt": "Vertical line scales down and up continuously."
+    }
+  },
+  "three_js_environment": {
+    "renderer": {
+      "antialias": true,
+      "toneMapping": "ACESFilmicToneMapping",
+      "toneMappingExposure": 1.2
+    },
+    "fog": {
+      "type": "FogExp2",
+      "color": "#020202",
+      "density": 0.015
+    },
+    "lighting": {
+      "ambient": {
+        "color": "#111111",
+        "intensity": 0.2
+      },
+      "spotlights": {
+        "color": "#FFD6AA",
+        "intensity": 2.5,
+        "angle": 0.5,
+        "penumbra": 0.8
+      }
+    },
+    "particles": {
+      "description": "Floating dust particles in the air, glowing subtly under the warm spotlights.",
+      "count": 500,
+      "size": 0.05,
+      "color": "#E8C39E"
+    },
+    "camera": {
+      "fov": 45,
+      "near": 0.1,
+      "far": 1000
+    }
+  },
+  "animations": {
+    "scroll": {
+      "library": "GSAP ScrollTrigger",
+      "description": "Camera moves smoothly along a predefined Z-axis path. Images float into view as camera approaches."
+    },
+    "parallax": {
+      "description": "Slight camera XY offset based on normalized mouse coordinates (-1 to 1) for realistic depth."
+    },
+    "images": {
+      "hover": "Slight scale up (1.02), material brightness increases.",
+      "click": "Camera lerps to focus perfectly on the image, or a fullscreen CSS lightbox fades in."
+    },
+    "loading": {
+      "description": "Black screen, 'LensAura' wordmark fades in, progress counter goes 0-100%, then opacity fades out to reveal the 3D scene."
+    }
+  },
+  "media_urls": {
+    "section_1_hero": [
+      {
+        "url": "https://images.unsplash.com/photo-1536766768598-e09213fdcf22?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDR8MHwxfHNlYXJjaHw0fHxjaW5lbWF0aWMlMjBwb3J0cmFpdCUyMHBob3RvZ3JhcGh5fGVufDB8fHx8MTc4MTg3NjA0NHww&ixlib=rb-4.1.0&q=85",
+        "description": "Cinematic portrait, warm tones"
+      }
+    ],
+    "section_2_portraits": [
+      {
+        "url": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDR8MHwxfHNlYXJjaHwxfHxjaW5lbWF0aWMlMjBwb3J0cmFpdCUyMHBob3RvZ3JhcGh5fGVufDB8fHx8MTc4MTg3NjA0NHww&ixlib=rb-4.1.0&q=85",
+        "description": "Portrait 1"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1568038479111-87bf80659645?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDR8MHwxfHNlYXJjaHwzfHxjaW5lbWF0aWMlMjBwb3J0cmFpdCUyMHBob3RvZ3JhcGh5fGVufDB8fHx8MTc4MTg3NjA0NHww&ixlib=rb-4.1.0&q=85",
+        "description": "Portrait 2"
+      }
+    ],
+    "section_3_exhibition": [
+      {
+        "url": "https://images.unsplash.com/photo-1664076458686-3449062080ac?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHw0fHxibGFjayUyMGFuZCUyMHdoaXRlJTIwZWRpdG9yaWFsJTIwZmFzaGlvbnxlbnwwfHx8fDE3ODE4NzYwNTF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "B&W Editorial 1"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1603189343302-e603f7add05a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHxibGFjayUyMGFuZCUyMHdoaXRlJTIwZWRpdG9yaWFsJTIwZmFzaGlvbnxlbnwwfHx8fDE3ODE4NzYwNTF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "B&W Editorial 2"
+      }
+    ],
+    "section_4_finale": [
+      {
+        "url": "https://images.unsplash.com/photo-1592833578500-1082e18665a3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwzfHxibGFjayUyMGFuZCUyMHdoaXRlJTIwZWRpdG9yaWFsJTIwZmFzaGlvbnxlbnwwfHx8fDE3ODE4NzYwNTF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Finale showcase portrait"
+      }
+    ]
+  },
+  "test_ids": {
+    "audio_toggle": "audio-toggle-button",
+    "scroll_prompt": "scroll-prompt-indicator",
+    "photo_mesh": "gallery-photo-mesh",
+    "lightbox": "expanded-photo-lightbox",
+    "lightbox_close": "lightbox-close-button",
+    "loading_screen": "loading-screen-overlay"
+  },
+  "instructions_to_main_agent": "User explicitly requested Angular framework. 1) Scaffold the application with Angular, wrapping Three.js in a component that handles the WebGL canvas. 2) Implement GSAP ScrollTrigger to manipulate the camera position moving forward along the Z-axis through 4 distinct visual sections. 3) Place floating images using the provided placeholder URLs mapping onto Three.js planes with reflective materials. 4) Add a volumetric spotlight effect and dust particles. 5) Create a pure UI overlay (HUD) outside the canvas context with Angular structural directives (e.g., *ngIf for lightbox toggling) featuring the audio toggle and section indicators."
+}

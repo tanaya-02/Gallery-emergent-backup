@@ -1,0 +1,9 @@
+{
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.angular/**",
+    ".angular/**",
+    "**/dist/**",
+    "**/*.min.js"
+  ]
+}

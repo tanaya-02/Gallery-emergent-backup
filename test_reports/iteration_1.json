@@ -1,0 +1,46 @@
+{
+  "summary": "Frontend-only testing of LensAura immersive Angular + Three.js + GSAP photography museum SPA. All 10 functional requirements validated end-to-end against the production preview URL. Loading screen, HUD, 4-section scroll-driven indicator, audio toggle, photo lightbox (open/close/Esc), parallax (no errors), and absence of forbidden traditional sections/forms all verified.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Audio toggle first-click",
+        "issue": "On a hard navigation with no prior user gesture, the FIRST click on the audio toggle can occasionally have its WebAudio start() fail silently inside the try/catch (no console error, isOn signal remains false). The 2nd click then correctly turns audio On. After any prior user gesture (e.g. mouse move, scroll, photo click) the very first audio toggle click works as expected. Reproduces ~50% in headless Chromium when audio toggle is the first interaction.",
+        "affected_selectors": ["[data-testid=\"audio-toggle-button\"]"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_results_per_requirement": {
+    "1_loading_screen_visible_then_fades_within_8s": "PASS",
+    "2_hud_wordmark_and_audio_toggle_off_label": "PASS",
+    "3_section_indicator_01_of_04_hallway_and_scroll_prompt_visible": "PASS",
+    "4_3d_canvas_full_viewport_rendered": "PASS (1920x1080, three.js r171)",
+    "5_scroll_updates_section_indicator": "PASS (1500px=>02 Portraits in Suspension, 3000px=>03 The Exhibition, 5500px=>04 Aurora, back to top=>01 The Hallway)",
+    "6_audio_toggle_class_and_label": "PASS (after user gesture warmup). NOTE flaky behavior when toggle is the very first interaction on the page (see integration_issues).",
+    "7_click_photo_opens_lightbox_with_image_and_closes_via_button": "PASS (hero hooded portrait at viewport center opened lightbox with Unsplash image src; close button visible; click closed it and removed .is-open)",
+    "8_escape_key_closes_lightbox": "PASS",
+    "9_mouse_parallax_no_console_errors": "PASS (0 console errors across 6 mouse-move points)",
+    "10_no_forbidden_sections_or_forms": "PASS (0 <form>, 0 <input type=email>, 0 <textarea>, no 'pricing' or 'booking' text)"
+  },
+  "test_report_links": [],
+  "action_items": [
+    "(Optional polish) Add a no-op user-gesture priming for AudioContext OR resume() retry on the AudioService.start() so the very first click reliably turns audio on. Currently start() can silently fail when invoked as the page's first interaction; fix by wrapping new AudioContext() + ctx.resume() with await + a single retry on failure before bailing."
+  ],
+  "critical_code_review_comments": [
+    "scene.service.ts is 491 lines — borderline acceptable for a single Three.js scene controller but split-able if more sections are added (camera path, raycasting, parallax, beams could each be ~80-line helpers).",
+    "AudioService.start() swallows errors with only console.warn and never updates isOn — combined with the first-click-fails behavior this means UX shows no feedback. Consider showing a transient HUD message OR auto-retrying.",
+    "AppComponent uses @HostListener('document:mousemove') AND requestAnimationFrame loop for the custom cursor — fine, but no cancelAnimationFrame on destroy (memory leak on hot-reload only, not production).",
+    "LoadingComponent fallback (6s window.setTimeout) is hard-coded; consider sourcing from a constant so it stays in sync with the spec's 8s requirement. Currently the gallery doors open at 6s which gives 2s headroom — good.",
+    "Lightbox closes on any click inside .lightbox via onBackdropClick — works because .lightbox-frame stops propagation. Slightly fragile; preferable to check event.target === event.currentTarget."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "100% of 10 spec requirements, with one minor flake on audio first-click"},
+  "test_credentials": "N/A (no auth)",
+  "seed_data_creation": "None — pure frontend SPA with hard-coded Unsplash URLs.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "App is a pure Angular SPA at https://immersive-aura.preview.emergentagent.com. No backend. ScrollTrigger thresholds in scene.service.ts setupScrollAnimation: p>0.20=>section 2, p>0.45=>section 3, p>0.75=>section 4. Scroll spacer is tall enough that 1500/3000/5500 px scrolls land in expected sections. The hooded portrait (p1) is at world [0, 0.2, -8] — raycast hits reliably at viewport center 960,540. Loading screen guaranteed to fade by 6s+700ms = 6.7s. Allow ~8s for first-paint after navigation in CI. The audio toggle has a flaky first-click race in headless Chromium — if testing in isolation, perform any user gesture (mouse move, scroll) before clicking the audio toggle.",
+  "rca_of_audio_first_click_issue": "When AudioService.start() is invoked as the very first interaction on a freshly loaded page, the synchronous chain `new AudioContext()` -> connect graph -> oscillators -> start -> setValueAtTime(now=ctx.currentTime) can occasionally throw inside the try/catch with no console error in headless mode (some Chromium builds reject AudioContext creation until *after* the user-gesture click event fully propagates). Because start() only sets isOn.set(true) on the LAST line of the try block, a thrown exception leaves isOn=false silently. Fix: (a) move isOn.set(true) earlier OR (b) await ctx.resume() before scheduling parameters OR (c) wrap creation in a setTimeout(0) so the gesture frame completes first. Mitigation in tests: prime with any prior page interaction."
+}
