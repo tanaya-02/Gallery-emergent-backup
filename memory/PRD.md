@@ -78,13 +78,50 @@ All 6 required videos are visibly playing in real Chrome — verified by:
 > Edge, iOS, Android) supports H.264 + AAC and will play these videos.
 
 ## What is NOT in Phase 1 (explicitly reserved for later phases)
-- Portrait crop of landscape videos: `.reel-media { aspect-ratio: 9 / 16 }` in
+- ~~Portrait crop of landscape videos: `.reel-media { aspect-ratio: 9 / 16 }` in
   `styles.scss` (line 466) crops the landscape 1920×1080 videos into portrait
-  cards. This does NOT prevent playback (frames advance normally) so per the
-  Phase 1 rule ("modify CSS only if it directly prevents playback"), it was
-  left untouched.
+  cards.~~ **RESOLVED IN PHASE 2 below.**
 - Photography Collection, Three.js gallery, Testimonials, Contact, Footer,
   typography, colors, animations, layout, mobile responsive polish.
+
+## Phase 2 — Video Presentation (2026-01)
+
+### What was fixed
+Landscape 1920×1080 videos were being force-cropped into portrait 9:16 cards.
+Fix was five precise CSS edits in `frontend/src/styles.scss`, no playback logic
+touched, no Three.js / photography / typography / colors / animations altered.
+
+| File | Line | Change |
+|---|---|---|
+| `frontend/src/styles.scss` | 466 | `.reel-media` `aspect-ratio: 9 / 16` → **`16 / 9`** |
+| `frontend/src/styles.scss` | 480 | `.reel-video` `object-fit: cover` → **`contain`**, added `background: #000` (no crop, letterboxes only if a video ever isn't exactly 16:9) |
+| `frontend/src/styles.scss` | 449 | `.film-reel` grid `minmax(280px, 1fr)` → **`minmax(480px, 1fr)`** (cards can no longer collapse to portrait-narrow widths) |
+| `frontend/src/styles.scss` | 455 | Single-card centered layout `minmax(280px, 520px)` → **`minmax(320px, 960px)`** (feature-card is now a proper cinematic widescreen) |
+| `frontend/src/styles.scss` | 562-566 | Added tablet breakpoint `@media (max-width: 1024px) { .film-reel { grid-template-columns: 1fr; } }` — cards stack instead of squeezing sub-16:9 |
+| `frontend/src/styles.scss` | 566 | Mobile `.reel-media` `aspect-ratio: 9 / 16 ; max-height: 80vh` → **`16 / 9; max-height: none`** |
+
+### Verification — rendered aspect ratio at every breakpoint (real Chrome)
+Video native = 1920×1080 = **1.778** (16:9). `clientWidth / clientHeight` measured live:
+
+| Viewport | Section | Rendered dimensions | Aspect | Native match |
+|---|---|---|---|---|
+| Desktop 1920 | Hero | 1920 × 1080 | 1.778 | ✅ exact |
+| Desktop 1920 | Pre-wedding cards (2 up) | 597 × 336 | 1.777 | ✅ |
+| Desktop 1920 | Wedding cards (2 up + 1) | 597 × 336 | 1.777 | ✅ |
+| Tablet 768 | Pre-wedding (stacked) | 676 × 380 | 1.779 | ✅ |
+| Tablet 768 | Wedding (stacked) | 676 × 380 | 1.779 | ✅ |
+| Mobile 390 (iPhone UA) | Pre-wedding | 342 × 192 | 1.781 | ✅ |
+| Mobile 390 (iPhone UA) | Wedding | 342 × 192 | 1.781 | ✅ |
+
+Rounding difference between rendered and native is ≤ 0.003 — no crop, no stretch, no distortion. Mobile card width 342px fits inside the 390px viewport (no horizontal scroll). Screenshots at `/app/scripts/p2/*.png` visually confirm horizontal cinematic presentation on every device.
+
+Playback still verified live (`paused: false`, `currentTime` advancing, `error: null`) — Phase 1 outcomes preserved.
+
+### What was NOT touched in Phase 2
+Playback logic (autoplay, muted, loop, playsinline, preload, `.play()` calls, IntersectionObserver, ScrollTrigger, lifecycle) — untouched.
+Hero component template & TypeScript — untouched (still full-screen cinematic).
+Three.js gallery, Photography Collection, photos, testimonials, contact, footer — untouched.
+Typography, colors, animations, page layout, section ordering — untouched.
 
 ## Next Action Items
 - **Landscape Presentation**: Restore each film card to a cinematic 16:9 frame so the landscape videos are shown uncropped on desktop and mobile
