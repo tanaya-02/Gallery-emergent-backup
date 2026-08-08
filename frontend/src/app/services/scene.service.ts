@@ -156,6 +156,34 @@ export class SceneService {
 
     window.addEventListener('resize', this.resizeHandler);
     this.start();
+
+    // Debug hook — inspection only, no logic depends on this.
+    // Exposes minimal scene state so QA scripts can verify texture load
+    // + camera position without touching internal Angular signals.
+    (window as unknown as Record<string, unknown>)['__gallery'] = {
+      getState: () => ({
+        camera: {
+          x: this.camera.position.x,
+          y: this.camera.position.y,
+          z: this.camera.position.z,
+        },
+        photos: this.photoMeshes.map((m) => ({
+          id: m.photo.id,
+          hasMap: !!(m.plane.material as THREE.MeshBasicMaterial).map,
+          textureImage:
+            (m.plane.material as THREE.MeshBasicMaterial).map
+              ? {
+                  w: ((m.plane.material as THREE.MeshBasicMaterial).map as THREE.Texture).image?.width ?? 0,
+                  h: ((m.plane.material as THREE.MeshBasicMaterial).map as THREE.Texture).image?.height ?? 0,
+                }
+              : null,
+          color: ((m.plane.material as THREE.MeshBasicMaterial).color as THREE.Color).getHexString(),
+          visible: m.plane.visible,
+          opacity: (m.plane.material as THREE.MeshBasicMaterial).opacity,
+          z: m.photo.position[2],
+        })),
+      }),
+    };
   }
 
   setPhotoClickHandler(fn: (photo: Photo) => void) { this.onPhotoClick = fn; }
@@ -236,9 +264,7 @@ export class SceneService {
       group.rotation.y = photo.rotationY ?? 0;
 
       const h = photo.width / photo.aspect;
-      // Frame (thin warm-brass border behind plane) — emissive dropped to 0
-      // so the frame is not a light-source; the photo itself is the brightest
-      // thing in the scene.
+      // Frame (thin warm-brass border behind plane) — kept always visible.
       const frameGeo = new THREE.BoxGeometry(photo.width + 0.18, h + 0.18, 0.05);
       const frameMat = new THREE.MeshStandardMaterial({
         color: '#12100e',
@@ -251,35 +277,31 @@ export class SceneService {
       frame.position.z = -0.03;
       frame.castShadow = true;
       frame.receiveShadow = true;
-      // Do not show the frame until its photograph texture is ready — this
-      // guarantees the viewer never sees a naked white or brass rectangle.
-      frame.visible = false;
       group.add(frame);
 
-      // Plane (image) — basic material keeps the photograph always visible
-      // at full color; fog is DISABLED on the plane so distant photos never go
-      // black behind the cinematic haze.
-      //
-      // ROOT-CAUSE FIX for "white planes while scrolling":
-      // The plane starts with `visible = false` and its material color is
-      // near-black (#020202). It is only made visible AFTER its texture has
-      // finished decoding, so a white rectangle can never be rendered.
+      // Plane (image) — ALWAYS visible, ALWAYS opaque, so scroll reveal is
+      // deterministic. We fix the "white while loading" bug by starting the
+      // plane's color at the scene's near-black tone. Because this is a
+      // MeshBasicMaterial with `map = null` initially, THREE renders the flat
+      // material color; #0a0807 is indistinguishable from the corridor bg,
+      // so the viewer sees a dark rectangle (i.e. nothing) instead of a
+      // white rectangle while the JPG downloads. The moment the texture is
+      // decoded we swap `color` back to #ffffff and assign `map = tex`, and
+      // the photograph appears at full brightness. No opacity animation, no
+      // visibility gating — nothing that could leave a photo invisible.
       const planeGeo = new THREE.PlaneGeometry(photo.width, h);
       const planeMat = new THREE.MeshBasicMaterial({
-        color: '#020202',
-        transparent: true,
-        opacity: 0,
+        color: '#0a0807',
+        transparent: false,
+        opacity: 1,
         fog: false,
         toneMapped: false,
       });
       const plane = new THREE.Mesh(planeGeo, planeMat);
       plane.userData['photoId'] = photo.id;
-      plane.visible = false;
       group.add(plane);
 
-      // Dedicated warm spotlight per photo for that gallery glow — starts at
-      // 0 intensity and only ramps up once the texture is ready & the camera
-      // is close enough.
+      // Dedicated warm spotlight per photo for that gallery glow.
       const spot = new THREE.SpotLight('#ffd6aa', 0, 14, 0.5, 0.85, 1.5);
       spot.position.set(photo.position[0] * 0.4, photo.position[1] + 3.2, photo.position[2] + 1.6);
       const target = new THREE.Object3D();
@@ -290,7 +312,7 @@ export class SceneService {
       spot.shadow.mapSize.set(512, 512);
       this.scene.add(spot);
 
-      // Faint reflection — starts invisible.
+      // Faint reflection — duplicate plane below floor with mirrored geometry.
       const refl = new THREE.Mesh(
         planeGeo.clone(),
         new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.14 })
@@ -298,12 +320,15 @@ export class SceneService {
       refl.position.set(photo.position[0], -3.2 - (h / 2) + 0.01, photo.position[2]);
       refl.rotation.x = -Math.PI / 2;
       refl.userData['ignoreClick'] = true;
-      refl.visible = false;
       this.scene.add(refl);
 
-      // Start group at final scale — no more scale-in pop; we now fade the
-      // material's opacity instead, which reads as a premium editorial reveal
-      // rather than a pop-in.
+      // Start group at final scale — no scale-in pop.  The previous version
+      // scaled from 0.92 → 1 on scroll approach; that revealed the white
+      // plane during scale-up. Now the group is always at full scale, so
+      // the "scroll → photo appears" path is: as camera nears, spotlight
+      // ramps up and the dark plane is naturally lit into view once its
+      // texture map is assigned. Fully deterministic — no animation
+      // gating.
       group.scale.setScalar(1);
 
       this.scene.add(group);
@@ -321,9 +346,12 @@ export class SceneService {
       };
       this.photoMeshes.push(meshEntry);
 
-      // Kick off texture load immediately — no lazy loading. All 16 photos
-      // start downloading in parallel the moment `init()` runs, well before
-      // the visitor scrolls into the gallery corridor.
+      // Kick off texture load immediately — all 16 photos start downloading
+      // in parallel the moment `init()` runs (which is well before the
+      // visitor scrolls into the gallery corridor). Combined with the
+      // <link rel="preload"> tags in index.html, the browser is likely to
+      // have the JPG in its HTTP cache by the time the TextureLoader asks
+      // for it, making decode near-instant.
       loader.load(
         photo.url,
         (tex) => {
@@ -333,24 +361,13 @@ export class SceneService {
           tex.minFilter = THREE.LinearMipmapLinearFilter;
           tex.magFilter = THREE.LinearFilter;
           planeMat.map = tex;
-          planeMat.color = new THREE.Color('#ffffff');
+          // Reset color multiplier from the dark placeholder to pure white
+          // so the texture is rendered at its full color. `.set()` mutates
+          // the existing THREE.Color object so uniform updates fire cleanly
+          // (assigning a new Color object works too, but `.set()` is the
+          // three.js canonical pattern and avoids any GC pressure).
+          planeMat.color.set('#ffffff');
           planeMat.needsUpdate = true;
-
-          // Now — and only now — reveal the photo. Frame + plane + reflection
-          // become visible and the plane's opacity fades from 0 → 1 for a
-          // premium editorial entrance (~600ms). This runs the instant a
-          // texture decodes, so by the time the viewer scrolls to a card it
-          // is already fully rendered.
-          plane.visible = true;
-          frame.visible = true;
-          refl.visible = true;
-          gsap.to(planeMat, {
-            opacity: 1,
-            duration: 0.7,
-            ease: 'power2.out',
-            overwrite: true,
-          });
-
           loaded += 1;
           this.loadingProgress.set(Math.round((loaded / total) * 100));
           if (loaded === total) {

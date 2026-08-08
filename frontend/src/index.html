@@ -13,23 +13,27 @@
 
   <!-- Aggressive preload for the 3D gallery photographs so textures decode
        long before the visitor scrolls into the Photography Collection.
-       This is what guarantees "no white planes while scrolling". -->
-  <link rel="preload" as="image" href="/photos/prewed/pre-1.jpg" fetchpriority="high">
-  <link rel="preload" as="image" href="/photos/prewed/pre-2.jpg">
-  <link rel="preload" as="image" href="/photos/prewed/pre-3.jpg">
-  <link rel="preload" as="image" href="/photos/prewed/pre-4.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-1.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-2.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-3.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-4.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-5.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-6.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-7.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-8.jpg">
-  <link rel="preload" as="image" href="/photos/wedding/wed-9.jpg">
-  <link rel="preload" as="image" href="/photos/couple/couple-1.jpg">
-  <link rel="preload" as="image" href="/photos/couple/couple-2.jpg">
-  <link rel="preload" as="image" href="/photos/couple/couple-3.jpg">
+       `crossorigin="anonymous"` MUST match THREE.TextureLoader's
+       `setCrossOrigin('anonymous')` so the preload is actually reused
+       by the WebGL texture request (otherwise the browser downloads the
+       JPG twice — once for the preload, once for TextureLoader — and
+       the preload effectively becomes useless). -->
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/prewed/pre-1.jpg" fetchpriority="high">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/prewed/pre-2.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/prewed/pre-3.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/prewed/pre-4.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-1.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-2.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-3.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-4.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-5.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-6.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-7.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-8.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/wedding/wed-9.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/couple/couple-1.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/couple/couple-2.jpg">
+  <link rel="preload" as="image" crossorigin="anonymous" href="/photos/couple/couple-3.jpg">
 </head>
 <body>
   <app-root></app-root>
